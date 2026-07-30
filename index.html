@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent Finder</title>
+<style>
+  :root{
+    --bg:#0c0d10; --panel:#15171c; --panel2:#1b1e25; --line:#2a2e37;
+    --ink:#eef1f5; --mut:#98a2b0; --gold:#d3a34a; --gold2:#f0cf82;
+    --green:#2fae63; --blue:#5aa2e6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0e1014,#0c0d10);border-bottom:1px solid var(--line);padding:14px 20px}
+  .top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+  .brand .dot{color:var(--gold)}
+  .stats{display:flex;gap:14px;color:var(--mut);font-size:12.5px}
+  .stats b{color:var(--ink)}
+  .grow{flex:1}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:8px 13px;border-radius:8px;cursor:pointer;font-size:13px}
+  .btn:hover{border-color:var(--gold)}
+  .btn.gold{background:var(--gold);color:#1a1305;border-color:var(--gold);font-weight:700}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  input,select{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:8px;font-size:13px;outline:none}
+  input:focus,select:focus{border-color:var(--gold)}
+  #q{min-width:280px;flex:1}
+  .toggle{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:13px;cursor:pointer;user-select:none;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+  .toggle input{accent-color:var(--gold)}
+  main{padding:20px;max-width:1500px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:15px 16px;display:flex;flex-direction:column;gap:9px}
+  .card.confirmed{border-left-color:var(--green)}
+  .chead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .name{font-size:16px;font-weight:700;letter-spacing:-.2px}
+  .badge{font-size:9.5px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:20px;background:#123d26;color:#4fd18a;border:1px solid #1e5e3b;white-space:nowrap}
+  .tier{color:var(--mut);font-size:11px;font-weight:700}
+  .meta{color:var(--mut);font-size:12.5px}
+  .genres{color:#7d8794;font-size:11.5px;font-style:italic}
+  .plays{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .play{display:inline-flex;align-items:center;gap:6px;background:#221c0e;border:1px solid #5a4a24;color:var(--gold2);border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer}
+  .play:hover{border-color:var(--gold);background:#2b2410}
+  .play .pn{background:var(--gold);color:#1a1305;width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+  .play .pk{color:#9a8250;font-size:10.5px}
+  .nomusic{color:#6b7480;font-size:12px;font-style:italic}
+  .embed{width:100%;border:0;border-radius:8px;margin-top:4px;background:#000}
+  .row{font-size:12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .k{color:#727c8a;font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;min-width:52px}
+  .cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding-top:9px;border-top:1px solid var(--line)}
+  .confirm{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mut);cursor:pointer;user-select:none}
+  .confirm input{accent-color:var(--green);width:15px;height:15px}
+  .empty{color:var(--mut);text-align:center;padding:60px;font-size:15px}
+  .hint{color:#6b7480;font-size:11px}
+  .onboard{display:flex;justify-content:center;padding:60px 20px}
+  .ob-card{max-width:560px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:44px 40px;transition:border-color .15s,background .15s}
+  .ob-card.drag{border-color:var(--gold);background:#181818}
+  .ob-mark{font-size:40px;color:var(--gold);margin-bottom:6px}
+  .ob-card h2{margin:6px 0 8px;font-size:22px;letter-spacing:-.3px}
+  .ob-card p{color:var(--mut);margin:0 auto 20px;max-width:420px}
+  .btn.big{padding:12px 22px;font-size:14.5px}
+  .ob-drop{color:#6b7480;font-size:12.5px;margin-top:12px}
+  .ob-cols{color:#7d8794;font-size:11.5px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);line-height:1.7}
+  .ob-cols .k{display:block;margin-bottom:4px;color:#5a626e}
+  footer{color:#5a626e;font-size:11px;text-align:center;padding:24px}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2e37;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><h1>Talent Finder<span class="dot">.</span></h1></div>
+    <div class="stats" id="stats"></div>
+    <div class="grow"></div>
+    <button class="btn" id="importBtn">Import CSV</button>
+    <button class="btn gold" id="exportBtn">Export CSV</button>
+    <input type="file" id="file" accept=".csv" hidden>
+  </div>
+  <div class="controls">
+    <input id="q" placeholder="Search name, role, label, genre, notes…" autocomplete="off">
+    <select id="fLabel"><option value="">All libraries</option></select>
+    <select id="fRole"><option value="">All roles</option></select>
+    <select id="fTier"><option value="">All tiers</option></select>
+    <label class="toggle"><input type="checkbox" id="fMusic">Has playable music</label>
+    <label class="toggle"><input type="checkbox" id="fConfirmed">Confirmed only</label>
+    <button class="btn" id="clearBtn">Clear</button>
+  </div>
+</header>
+<main>
+  <div class="onboard" id="onboard" hidden>
+    <div class="ob-card" id="drop">
+      <div class="ob-mark">◑</div>
+      <h2>Start your talent list</h2>
+      <p>Import a CSV of artists to search, play, filter, and shortlist. Everything runs locally in your browser, nothing is uploaded.</p>
+      <button class="btn gold big" id="obImport">Import CSV</button>
+      <div class="ob-drop">or drag &amp; drop a .csv file anywhere</div>
+      <div class="ob-cols"><span class="k">Columns it reads</span> Nickname &middot; First / Last Name &middot; Email &middot; Phone &middot; Location &middot; Website &middot; Spotify &middot; Instagram &middot; TikTok &middot; LinkedIn &middot; Highlight 1&ndash;3 &middot; Primary Role &middot; Genres &middot; Label &middot; Tier &middot; Notes</div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No one matches these filters.</div>
+</main>
+<footer>Talent Finder &middot; runs entirely in your browser, your data never leaves this file &middot; <span id="cnt"></span></footer>
+
+<script>
+const SEED = [];
+const LSK = 'talent-finder-state-v1';
+
+// ---- state (confirmed + notes persisted per person) ----
+let DATA = SEED.map(x => ({...x, highlights: x.highlights||[]}));
+function loadState(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LSK)||'{}');
+    DATA.forEach(p=>{ if(s[p.nick]!==undefined) p.confirmed = !!s[p.nick]; });
+  }catch(e){}
+}
+function saveState(){
+  const s={}; DATA.forEach(p=>s[p.nick]=p.confirmed);
+  localStorage.setItem(LSK, JSON.stringify(s));
+}
+loadState();
+
+// ---- embed detection ----
+function embedFor(url){
+  let u=url.trim(); if(!/^https?:\/\//i.test(u)) u='https://'+u;
+  let m;
+  if(m=u.match(/open\.spotify\.com\/(track|artist|album|playlist)\/([A-Za-z0-9]+)/))
+    return {src:`https://open.spotify.com/embed/${m[1]}/${m[2]}`, h: m[1]==='track'?152:352, plat:'Spotify', kind:m[1]};
+  if(m=u.match(/open\.spotify\.com\/user\/[^/]+\/playlist\/([A-Za-z0-9]+)/))
+    return {src:`https://open.spotify.com/embed/playlist/${m[1]}`, h:352, plat:'Spotify', kind:'playlist'};
+  if(m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/))
+    return {src:`https://www.youtube.com/embed/${m[1]}`, h:200, plat:'YouTube', kind:'video'};
+  if(m=u.match(/music\.apple\.com\/(.+)/))
+    return {src:`https://embed.music.apple.com/${m[1]}`, h:175, plat:'Apple Music', kind:'song'};
+  if(/soundcloud\.com\//i.test(u))
+    return {src:`https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}&color=%23d3a34a&visual=false`, h:140, plat:'SoundCloud', kind:'track'};
+  return null; // open in new tab
+}
+function labelFor(url){
+  const e=embedFor(url); if(e) return {plat:e.plat, kind:e.kind};
+  const u=url.toLowerCase();
+  if(u.includes('youtube.com/@')||u.includes('youtube.com/channel')) return {plat:'YouTube', kind:'channel'};
+  if(u.includes('warnerchappellpm')) return {plat:'Warner Chappell', kind:'track'};
+  if(u.includes('soundbetter')) return {plat:'SoundBetter', kind:'reel'};
+  if(u.includes('pinkshark')) return {plat:'Pink Shark', kind:'work'};
+  return {plat:'Listen', kind:'link'};
+}
+
+// ---- rendering ----
+const grid=document.getElementById('grid');
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>(s||'').toString();
+function fullUrl(u){return /^https?:\/\//i.test(u)||u.startsWith('mailto:')?u:'https://'+u;}
+
+function socialLinks(p){
+  const bits=[];
+  const add=(u,l)=>{ if(u) bits.push(`<a href="${esc(fullUrl(u))}" target="_blank" rel="noopener">${l}</a>`); };
+  add(p.website,'Website'); add(p.spotify,'Spotify'); add(p.instagram,'Instagram'); add(p.tiktok,'TikTok'); add(p.linkedin,'LinkedIn');
+  return bits.join(' &middot; ');
+}
+function card(p, idx){
+  const el=document.createElement('div');
+  el.className='card'+(p.confirmed?' confirmed':'');
+  const loc=[p.city,p.state,p.country].filter(Boolean).join(', ');
+  const meta=[p.role,p.label,loc].filter(Boolean).map(esc).join(' &middot; ');
+  let plays='';
+  if(p.highlights.length){
+    p.highlights.forEach((u,i)=>{
+      const {plat,kind}=labelFor(u);
+      plays+=`<span class="play" data-p="${idx}" data-h="${i}"><span class="pn">${i+1}</span>${esc(plat)} <span class="pk">${esc(kind)}</span></span>`;
+    });
+  } else plays='<span class="nomusic">No verified public music</span>';
+  const social=socialLinks(p);
+  const contact=[p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'',esc(p.phone)].filter(Boolean).join(' &middot; ');
+  el.innerHTML=`
+    <div class="chead">
+      <div class="name">${esc(p.nick)}</div>
+      <div style="display:flex;gap:6px;align-items:center">${p.confirmed?'<span class="badge">CONFIRMED</span>':''}<span class="tier">${esc(p.tier)}</span></div>
+    </div>
+    <div class="meta">${meta}</div>
+    ${p.genres?`<div class="genres">${esc(p.genres)}</div>`:''}
+    <div class="plays">${plays}</div>
+    <div class="embedslot"></div>
+    ${social?`<div class="row"><span class="k">Links</span><span>${social}</span></div>`:''}
+    ${contact?`<div class="row"><span class="k">Contact</span><span>${contact}</span></div>`:''}
+    <div class="cfoot">
+      <label class="confirm"><input type="checkbox" ${p.confirmed?'checked':''} data-confirm="${idx}">Confirmed</label>
+      ${p.website?`<a href="${esc(fullUrl(p.website))}" target="_blank" rel="noopener" class="hint">open site ↗</a>`:'<span></span>'}
+    </div>`;
+  return el;
+}
+
+let view=[];
+function apply(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const fl=document.getElementById('fLabel').value;
+  const fr=document.getElementById('fRole').value;
+  const ft=document.getElementById('fTier').value;
+  const fm=document.getElementById('fMusic').checked;
+  const fc=document.getElementById('fConfirmed').checked;
+  view=DATA.filter(p=>{
+    if(fm && !p.highlights.length) return false;
+    if(fc && !p.confirmed) return false;
+    if(fl && !(p.label||'').includes(fl)) return false;
+    if(fr && p.role!==fr) return false;
+    if(ft && p.tier!==ft) return false;
+    if(q){
+      const hay=[p.nick,p.first,p.last,p.role,p.label,p.genres,p.notes,p.catalog,p.city,p.country].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const isEmpty=DATA.length===0;
+  document.getElementById('onboard').hidden=!isEmpty;
+  grid.innerHTML='';
+  view.forEach((p)=>grid.appendChild(card(p, DATA.indexOf(p))));
+  document.getElementById('empty').hidden=isEmpty||view.length>0;
+  renderStats();
+}
+function renderStats(){
+  const tot=DATA.length, conf=DATA.filter(p=>p.confirmed).length, mus=DATA.filter(p=>p.highlights.length).length;
+  document.getElementById('stats').innerHTML=`<span><b>${tot}</b> artists</span><span><b>${conf}</b> confirmed</span><span><b>${mus}</b> with music</span><span><b>${view.length}</b> shown</span>`;
+  document.getElementById('cnt').textContent=`${tot} artists loaded`;
+}
+function buildFilters(){
+  const labels=new Set(), roles=new Set(), tiers=new Set();
+  DATA.forEach(p=>{
+    (p.label||'').split(/[,;]/).forEach(L=>{L=L.trim(); if(L) labels.add(L);});
+    if(p.role) roles.add(p.role); if(p.tier) tiers.add(p.tier);
+  });
+  const fill=(id,set)=>{const s=document.getElementById(id);const cur=s.value;[...set].sort().forEach(v=>{const o=document.createElement('option');o.value=o.textContent=v;s.appendChild(o);});s.value=cur;};
+  ['fLabel','fRole','fTier'].forEach(id=>{const s=document.getElementById(id);s.length=1;});
+  fill('fLabel',labels); fill('fRole',roles); fill('fTier',tiers);
+}
+
+// ---- events ----
+grid.addEventListener('click',e=>{
+  const play=e.target.closest('.play');
+  if(play){
+    const p=DATA[+play.dataset.p], u=p.highlights[+play.dataset.h];
+    const slot=play.closest('.card').querySelector('.embedslot');
+    const emb=embedFor(u);
+    if(!emb){ window.open(fullUrl(u),'_blank'); return; }
+    if(slot.dataset.cur===u){ slot.innerHTML=''; slot.dataset.cur=''; return; }
+    slot.innerHTML=`<iframe class="embed" style="height:${emb.h}px" src="${emb.src}" allow="autoplay;encrypted-media;fullscreen" loading="lazy"></iframe>`;
+    slot.dataset.cur=u;
+  }
+});
+grid.addEventListener('change',e=>{
+  if(e.target.dataset.confirm!==undefined){
+    const p=DATA[+e.target.dataset.confirm]; p.confirmed=e.target.checked; saveState();
+    e.target.closest('.card').classList.toggle('confirmed',p.confirmed); renderStats();
+  }
+});
+['q','fLabel','fRole','fTier','fMusic','fConfirmed'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',apply);
+});
+document.getElementById('clearBtn').onclick=()=>{
+  ['q'].forEach(id=>document.getElementById(id).value='');
+  ['fLabel','fRole','fTier'].forEach(id=>document.getElementById(id).value='');
+  ['fMusic','fConfirmed'].forEach(id=>document.getElementById(id).checked=false);
+  apply();
+};
+
+// ---- CSV export/import ----
+const COLS=['Confirmed','First Name','Last Name','Nickname','Email','Phone','City','State','Country','Website','Spotify','Instagram','TikTok','LinkedIn','Highlight 1','Highlight 2','Highlight 3','Primary Role','Genres','Work Type','Catalog Description','Label Details','Tier','Artist Notes','Still Active'];
+function csvCell(s){s=(s==null?'':''+s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+document.getElementById('exportBtn').onclick=()=>{
+  const rows=[COLS.join(',')];
+  (view.length?view:DATA).forEach(p=>{
+    const h=p.highlights;
+    rows.push([p.confirmed?'TRUE':'FALSE',p.first,p.last,p.nick,p.email,p.phone,p.city,p.state,p.country,p.website,p.spotify,p.instagram,p.tiktok,p.linkedin,h[0]||'',h[1]||'',h[2]||'',p.role,p.genres,p.worktype,p.catalog,p.label,p.tier,p.notes,p.active].map(csvCell).join(','));
+  });
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='talent-export.csv';a.click();
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('file').click();
+document.getElementById('file').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const text=await f.text(); const rows=parseCSV(text); if(rows.length<2) return;
+  const hdr=rows[0].map(h=>h.trim().toLowerCase());
+  const col=(...names)=>{for(const n of names){const i=hdr.findIndex(h=>h===n||h.includes(n));if(i>=0)return i;}return -1;};
+  const ci={conf:col('confirmed'),first:col('first name'),last:col('last name'),nick:col('nickname'),email:col('email'),phone:col('phone'),city:col('city'),state:col('state'),country:col('country'),web:col('website'),spot:col('spotify'),ig:col('instagram'),tt:col('tiktok'),li:col('linkedin'),h1:col('highlight 1','highlights'),h2:col('highlight 2'),h3:col('highlight 3'),role:col('primary role','role'),gen:col('genres'),wt:col('work type'),cat:col('catalog'),lab:col('label'),tier:col('tier'),notes:col('artist notes','notes'),act:col('still active','active')};
+  const G=(r,i)=>i>=0&&i<r.length?r[i].trim():'';
+  DATA=rows.slice(1).filter(r=>r.length>1&&G(r,ci.nick||ci.first)).map(r=>{
+    const hs=[G(r,ci.h1),G(r,ci.h2),G(r,ci.h3)].filter(Boolean);
+    let hl=hs; if(hs.length===1&&/\s+https?:/.test(hs[0])) hl=hs[0].split(/\s+/).filter(Boolean);
+    return {confirmed:/true|yes|1/i.test(G(r,ci.conf)),first:G(r,ci.first),last:G(r,ci.last),nick:G(r,ci.nick)||G(r,ci.first),email:G(r,ci.email),phone:G(r,ci.phone),city:G(r,ci.city),state:G(r,ci.state),country:G(r,ci.country),website:G(r,ci.web),spotify:G(r,ci.spot),instagram:G(r,ci.ig),tiktok:G(r,ci.tt),linkedin:G(r,ci.li),highlights:hl,role:G(r,ci.role),genres:G(r,ci.gen),worktype:G(r,ci.wt),catalog:G(r,ci.cat),label:G(r,ci.lab),tier:G(r,ci.tier),notes:G(r,ci.notes),active:G(r,ci.act)};
+  });
+  loadState(); buildFilters(); apply();
+};
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false;} else cur+=c; }
+    else{ if(c==='"')q=true; else if(c===','){row.push(cur);cur='';} else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(c!=='\r')cur+=c; }
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+
+document.getElementById('obImport').onclick=()=>document.getElementById('file').click();
+// drag & drop anywhere
+const drop=document.getElementById('drop');
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop&&drop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop&&drop.classList.remove('drag');}));
+document.addEventListener('drop',e=>{
+  const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f&&/\.csv$/i.test(f.name)){const dt=new DataTransfer();dt.items.add(f);document.getElementById('file').files=dt.files;document.getElementById('file').onchange({target:{files:[f]}});}
+});
+
+buildFilters(); apply();
+</script>
+</body>
+</html>

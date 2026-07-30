@@ -1,0 +1,6 @@
+# never commit real research data or contact lists
+*.csv
+*.xlsx
+*.pdf
+Talent Finder.html
+data/

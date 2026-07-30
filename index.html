@@ -68,6 +68,18 @@
   .ob-cols .k{display:block;margin-bottom:4px;color:#5a626e}
   footer{color:#5a626e;font-size:11px;text-align:center;padding:24px}
   ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2e37;border-radius:6px}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:40;backdrop-filter:blur(2px)}
+  .overlay.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px;width:440px;max-width:92vw}
+  .modal h3{margin:0 0 4px;font-size:18px}
+  .modal .desc{color:var(--mut);font-size:12.5px;margin:0 0 18px;line-height:1.5}
+  .modal label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#727c8a;font-weight:700;margin:14px 0 6px}
+  .modal input,.modal select{width:100%}
+  .modal .save-row{display:flex;gap:10px;margin-top:20px;align-items:center}
+  .modal .note{color:#5a626e;font-size:11px;margin-top:14px;line-height:1.5}
+  .modal .saved{color:var(--green);font-size:12px;display:none}
+  .modal .saved.show{display:inline}
+  .modal .x{float:right;color:var(--mut);cursor:pointer;font-size:18px;line-height:1;border:0;background:none}
 </style>
 </head>
 <body>
@@ -76,6 +88,7 @@
     <div class="brand"><h1>Talent Finder<span class="dot">.</span></h1></div>
     <div class="stats" id="stats"></div>
     <div class="grow"></div>
+    <button class="btn" id="apiBtn">Connect API</button>
     <button class="btn" id="importBtn">Import CSV</button>
     <button class="btn gold" id="exportBtn">Export CSV</button>
     <input type="file" id="file" accept=".csv" hidden>
@@ -105,6 +118,28 @@
   <div class="empty" id="empty" hidden>No one matches these filters.</div>
 </main>
 <footer>Talent Finder &middot; runs entirely in your browser, your data never leaves this file &middot; <span id="cnt"></span></footer>
+
+<div class="overlay" id="apiOverlay">
+  <div class="modal">
+    <button class="x" id="apiClose">&times;</button>
+    <h3>Connect an API key</h3>
+    <p class="desc">Store a key locally to power the upcoming AI auto-find, describe the kind of artist you want and let Talent Finder surface new candidates. Your key is saved only in this browser and is never uploaded or shared.</p>
+    <label for="apiProvider">Provider</label>
+    <select id="apiProvider">
+      <option value="anthropic">Anthropic (Claude)</option>
+      <option value="openai">OpenAI</option>
+      <option value="groq">Groq</option>
+    </select>
+    <label for="apiKey">API key</label>
+    <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off">
+    <div class="save-row">
+      <button class="btn gold" id="apiSave">Save key</button>
+      <button class="btn" id="apiClear">Clear</button>
+      <span class="saved" id="apiSaved">Saved locally ✓</span>
+    </div>
+    <div class="note">Auto-find is on the roadmap. Saving a key now sets you up for it. The downloadable tool never ships a paid key, you always bring your own.</div>
+  </div>
+</div>
 
 <script>
 const SEED = [];
@@ -312,6 +347,27 @@ document.addEventListener('drop',e=>{
   const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
   if(f&&/\.csv$/i.test(f.name)){const dt=new DataTransfer();dt.items.add(f);document.getElementById('file').files=dt.files;document.getElementById('file').onchange({target:{files:[f]}});}
 });
+
+// ---- Connect API (bring-your-own key, stored locally only) ----
+const AKEY='talent-finder-api-v1';
+const apiOverlay=document.getElementById('apiOverlay');
+function openApi(){
+  try{const s=JSON.parse(localStorage.getItem(AKEY)||'{}');document.getElementById('apiProvider').value=s.provider||'anthropic';document.getElementById('apiKey').value=s.key||'';}catch(e){}
+  document.getElementById('apiSaved').classList.remove('show');
+  apiOverlay.classList.add('open');
+}
+function closeApi(){apiOverlay.classList.remove('open');}
+document.getElementById('apiBtn').onclick=openApi;
+document.getElementById('apiClose').onclick=closeApi;
+apiOverlay.addEventListener('click',e=>{if(e.target===apiOverlay)closeApi();});
+document.getElementById('apiSave').onclick=()=>{
+  localStorage.setItem(AKEY,JSON.stringify({provider:document.getElementById('apiProvider').value,key:document.getElementById('apiKey').value.trim()}));
+  const s=document.getElementById('apiSaved');s.classList.add('show');
+};
+document.getElementById('apiClear').onclick=()=>{
+  localStorage.removeItem(AKEY);document.getElementById('apiKey').value='';
+  document.getElementById('apiSaved').classList.remove('show');
+};
 
 buildFilters(); apply();
 </script>

@@ -1,0 +1,12 @@
+{
+  "name": "talent-finder",
+  "version": "1.0.0",
+  "description": "Single-file, offline talent-shortlist tool: import a CSV of artists and search, filter, and press-to-play their music inline.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["talent", "music", "sync", "csv", "tool", "no-build"],
+  "license": "MIT",
+  "author": "Xkaii Studio"
+}
